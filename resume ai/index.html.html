@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Resume Registration Form — Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1:#071028;
+  --bg2:#1a1333;
+  --accent1:#1E88E5;
+  --accent2:#8E24AA;
+  --card: rgba(255,255,255,0.03);
+  --glass: rgba(255,255,255,0.04);
+  --muted: rgba(230,238,248,0.55);
+  --text: #e6eef8;
+  --error: #ff6b6b;
+  --success: #7ee787;
+  --radius:14px;
+  --max-width:1100px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;padding:28px;
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+  background: linear-gradient(180deg,var(--bg1),var(--bg2));
+  color:var(--text);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  min-height:100vh;
+}
+
+/* animated background shapes */
+.bg-anim{
+  position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(circle at 10% 15%, rgba(30,136,229,0.06), transparent 8%),
+    radial-gradient(circle at 85% 80%, rgba(142,36,170,0.05), transparent 10%);
+  overflow:hidden;
+}
+.wave{position:absolute;width:120%;height:60%;left:-10%;top:-20%;
+  background: linear-gradient(90deg, rgba(30,136,229,0.04), rgba(142,36,170,0.04));
+  filter: blur(40px); transform: rotate(-10deg); animation: floaty 8s linear infinite;}
+.wave.wave2{top:auto; bottom:-10%; transform: rotate(6deg); animation-duration:10s; opacity:0.9;}
+@keyframes floaty{0%{transform:translateY(0) rotate(-10deg)}50%{transform:translateY(12px) rotate(-10deg)}100%{transform:translateY(0) rotate(-10deg)}}
+
+/* container */
+.container{position:relative;z-index:2;max-width:var(--max-width);margin:0 auto}
+.header{ text-align:center;margin-bottom:18px}
+.header h1{font-family:Poppins,Inter;margin:0;font-size:28px;font-weight:600;
+  background:linear-gradient(90deg,var(--accent1),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.header p{color:var(--muted);margin-top:6px}
+
+/* card */
+.card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius:18px; padding:22px; box-shadow:0 10px 40px rgba(2,6,23,0.7); backdrop-filter:blur(6px);}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.section-title{font-weight:600;margin:6px 0 12px;color:var(--text);display:flex;align-items:center;gap:8px}
+
+/* field */
+.field{position:relative;margin-bottom:10px}
+.field.full{grid-column:1 / -1}
+.input, textarea, select{width:100%;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:var(--glass);color:var(--text);outline:none;font-size:14px;transition:box-shadow .15s, border-color .15s, transform .12s}
+textarea{min-height:76px;resize:vertical}
+.input:focus, textarea:focus, select:focus{box-shadow:0 8px 30px rgba(30,136,229,0.06);border-color:rgba(142,36,170,0.2);transform:translateY(-1px)}
+.label{position:absolute;left:12px;top:-10px;background:transparent;padding:0 6px;font-size:12px;color:var(--muted)}
+
+/* invalid state */
+.invalid{border-color:var(--error) !important; box-shadow: 0 6px 22px rgba(255,91,91,0.06) !important}
+.error-text{color:var(--error);font-size:12px;min-height:16px;margin-top:6px;display:block}
+
+/* button */
+.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;flex-wrap:wrap}
+.btn{flex:1;padding:12px 18px;border-radius:10px;border:none;background:linear-gradient(90deg,var(--accent1),var(--accent2));color:white;font-weight:600;cursor:pointer;box-shadow:0 8px 30px rgba(30,136,229,0.08);transition:transform .14s, box-shadow .14s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 18px 50px rgba(142,36,170,0.12)}
+
+/* privacy */
+.privacy{color:var(--muted);font-size:13px;margin:6px 0 0}
+
+/* modal */
+.modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(2,6,23,0.6);visibility:hidden;opacity:0;transition:opacity .18s, visibility .18s;z-index:40}
+.modal.show{visibility:visible;opacity:1}
+.modal-box{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:20px;border-radius:12px;max-width:480px;width:90%;box-shadow:0 20px 60px rgba(2,6,23,0.75)}
+
+/* responsive */
+@media (max-width:980px){.form-grid{grid-template-columns:1fr} .card{padding:18px}}
+@media (max-width:520px){body{padding:16px} .header h1{font-size:20px}}
+
+/* small helper */
+.note{color:var(--muted);font-size:13px;margin-top:6px}
+
+/* floating placeholder animation - simple */
+.input.filled + .fake-placeholder, textarea.filled + .fake-placeholder{transform:translateY(-22px) scale(.92);opacity:1}
+.fake-placeholder{position:absolute;left:16px;top:14px;pointer-events:none;color:rgba(230,238,248,0.42);transition:all .18s;opacity:0.95;font-size:14px}
+</style>
+</head>
+<body>
+<div class="bg-anim" aria-hidden="true"><div class="wave"></div><div class="wave wave2"></div></div>
+<div class="container">
+  <header class="header">
+    <h1>Build Your Professional Resume</h1>
+    <p>Fill in your details to get started — demo (no backend).</p>
+  </header>
+
+  <div class="card" role="region" aria-labelledby="formTitle">
+    <form id="resumeForm" novalidate>
+      <div class="form-grid">
+
+        <div class="section-title"><strong>Personal Information</strong></div>
+
+        <div class="field">
+          <label class="label">Full Name *</label>
+          <input id="name" class="input" type="text" placeholder="" aria-required="true" />
+          <span class="fake-placeholder">Enter your full name</span>
+          <span id="err-name" class="error-text"></span>
+        </div>
+
+        <div class="field">
+          <label class="label">Email Address *</label>
+          <input id="email" class="input" type="email" placeholder="" aria-required="true" />
+          <span class="fake-placeholder">Enter your email</span>
+          <span id="err-email" class="error-text"></span>
+        </div>
+
+        <div class="field">
+          <label class="label">Phone Number *</label>
+          <input id="phone" class="input" type="text" placeholder="" aria-required="true" />
+          <span class="fake-placeholder">10-digit phone number</span>
+          <span id="err-phone" class="error-text"></span>
+        </div>
+
+        <div class="field">
+          <label class="label">Location *</label>
+          <input id="location" class="input" type="text" placeholder="" aria-required="true" />
+          <span class="fake-placeholder">City, State, Country</span>
+          <span id="err-location" class="error-text"></span>
+        </div>
+
+        <div class="field">
+          <label class="label">LinkedIn Profile *</label>
+          <input id="linkedin" class="input" type="url" placeholder="" aria-required="true" />
+          <span class="fake-placeholder">https://linkedin.com/in/yourname</span>
+          <span id="err-linkedin" class="error-text"></span>
+        </div>
+
+        <div class="field">
+          <label class="label">Portfolio / GitHub *</label>
+          <input id="portfolio" class="input" type="url" placeholder="" aria-required="true" />
+          <span class="fake-placeholder">https://github.com/username</span>
+          <span id="err-portfolio" class="error-text"></span>
+        </div>
+
+        <div class="section-title"><strong>Professional Summary</strong></div>
+        <div class="field full">
+          <label class="label">Summary *</label>
+          <textarea id="summary" class="input" placeholder="" aria-required="true"></textarea>
+          <span class="fake-placeholder">Write a short 2–4 sentence career summary</span>
+          <span id="err-summary" class="error-text"></span>
+        </div>
+
+        <div class="section-title"><strong>Education</strong></div>
+
+        <div class="field">
+          <label class="label">Degree *</label>
+          <input id="degree" class="input" type="text" placeholder="" aria-required="true" />
+          <span class="fake-placeholder">e.g., BCA</span>
+          <span id="err-degree" class="error-text"></span>
+        </div>
+
+        <div class="field">
+          <label class="label">Institution *</label>
+          <input id="institution" class="input" type="text" placeholder="" aria-required="true" />
+          <span class="fake-placeholder">University / College</span>
+          <span id="err-institution" class="error-text"></span>
+        </div>
+
+        <div class="field">
+          <label class="label">Start Date *</label>
+          <input id="edu-start" class="input" type="month" aria-required="true" />
+          <span id="err-edustart" class="error-text"></span>
+        </div>
+
+        <div class="field">
+          <label class="label">End Date *</label>
+          <input id="edu-end" class="input" type="month" aria-required="true" />
+          <span id="err-eduend" class="error-text"></span>
+        </div>
+
+        <div class="field full">
+          <label class="label">Achievements (optional)</label>
+          <textarea id="achievements" class="input" placeholder=""></textarea>
+          <span class="fake-placeholder">Any notable achievements</span>
+        </div>
+
+        <div class="section-title"><strong>Work Experience</strong></div>
+
+        <div class="field">
+          <label class="label">Job Title *</label>
+          <input id="jobTitle" class="input" type="text" placeholder="" aria-required="true" />
+          <span class="fake-placeholder">e.g., Web Developer</span>
+          <span id="err-jobTitle" class="error-text"></span>
+        </div>
+
+        <div class="field">
+          <label class="label">Company Name *</label>
+          <input id="company" class="input" type="text" placeholder="" aria-required="true" />
+          <span class="fake-placeholder">Company name</span>
+          <span id="err-company" class="error-text"></span>
+        </div>
+
+        <div class="field">
+          <label class="label">Job Start *</label>
+          <input id="job-start" class="input" type="month" aria-required="true" />
+          <span id="err-jobstart" class="error-text"></span>
+        </div>
+
+        <div class="field">
+          <label class="label">Job End *</label>
+          <input id="job-end" class="input" type="month" aria-required="true" />
+          <span id="err-jobend" class="error-text"></span>
+        </div>
+
+        <div class="field full">
+          <label class="label">Responsibilities *</label>
+          <textarea id="responsibilities" class="input" placeholder="" aria-required="true"></textarea>
+          <span class="fake-placeholder">List main duties and achievements</span>
+          <span id="err-responsibilities" class="error-text"></span>
+        </div>
+
+        <div class="section-title"><strong>Skills</strong></div>
+        <div class="field full">
+          <label class="label">Technical Skills *</label>
+          <input id="techSkills" class="input" type="text" placeholder="" aria-required="true" />
+          <span class="fake-placeholder">Comma-separated - HTML, CSS, JS</span>
+          <span id="err-techSkills" class="error-text"></span>
+        </div>
+
+        <div class="field full">
+          <label class="label">Soft Skills *</label>
+          <input id="softSkills" class="input" type="text" placeholder="" aria-required="true" />
+          <span class="fake-placeholder">Comma-separated - Communication,Teamwork</span>
+          <span id="err-softSkills" class="error-text"></span>
+        </div>
+
+        <div class="section-title"><strong>Projects</strong></div>
+
+        <div class="field">
+          <label class="label">Project Title *</label>
+          <input id="projectTitle" class="input" type="text" placeholder="" aria-required="true" />
+          <span class="fake-placeholder">Project name</span>
+          <span id="err-projectTitle" class="error-text"></span>
+        </div>
+
+        <div class="field">
+          <label class="label">Project Link *</label>
+          <input id="projectLink" class="input" type="url" placeholder="" aria-required="true" />
+          <span class="fake-placeholder">https://project-link.com</span>
+          <span id="err-projectLink" class="error-text"></span>
+        </div>
+
+        <div class="field full">
+          <label class="label">Project Description *</label>
+          <textarea id="projectDesc" class="input" placeholder="" aria-required="true"></textarea>
+          <span class="fake-placeholder">Briefly describe your project</span>
+          <span id="err-projectDesc" class="error-text"></span>
+        </div>
+
+        <div class="field full">
+          <label class="label">Tech Stack *</label>
+          <input id="projectTech" class="input" type="text" placeholder="" aria-required="true" />
+          <span class="fake-placeholder">e.g., HTML, CSS, JavaScript</span>
+          <span id="err-projectTech" class="error-text"></span>
+        </div>
+
+        <div class="section-title"><strong>Certifications & Languages</strong></div>
+
+        <div class="field">
+          <label class="label">Certification Name</label>
+          <input id="certName" class="input" type="text" placeholder="" />
+        </div>
+
+        <div class="field">
+          <label class="label">Certification Provider</label>
+          <input id="certProvider" class="input" type="text" placeholder="" />
+        </div>
+
+        <div class="field">
+          <label class="label">Certification Date</label>
+          <input id="certDate" class="input" type="month" />
+        </div>
+
+        <div class="field">
+          <label class="label">Language Name</label>
+          <input id="language" class="input" type="text" />
+        </div>
+
+        <div class="field">
+          <label class="label">Proficiency</label>
+          <select id="proficiency" class="input">
+            <option value="">Select</option>
+            <option>Beginner</option>
+            <option>Intermediate</option>
+            <option>Fluent</option>
+            <option>Native</option>
+          </select>
+        </div>
+
+        <div class="field full">
+          <label class="label">Interests</label>
+          <input id="interests" class="input" type="text" placeholder="Comma-separated tags" />
+        </div>
+
+      </div> <!-- form-grid -->
+
+      <div class="actions">
+        <p class="privacy">Your data is secure with us — demo only.</p>
+        <button type="submit" class="btn" id="submitBtn">Submit & Save Details</button>
+      </div>
+    </form>
+  </div> <!-- card -->
+</div> <!-- container -->
+
+<!-- Modal -->
+<div id="modal" class="modal" role="dialog" aria-hidden="true">
+  <div class="modal-box" role="document">
+    <button id="closeModal" aria-label="Close" style="float:right;background:transparent;border:none;color:var(--muted);font-size:18px;cursor:pointer">&times;</button>
+    <div style="padding-top:12px;">
+      <h2 style="margin:0 0 8px 0;font-family:Poppins;">✅ Your details have been submitted successfully!</h2>
+      <p style="color:var(--muted);margin:6px 0 12px 0;">This is a frontend demo — no data has been sent to any server.</p>
+      <div style="text-align:right"><button id="modalOk" class="btn">Close</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Client-side validation and interactions
+(function(){
+  const form = document.getElementById('resumeForm');
+  const modal = document.getElementById('modal');
+  const closeModalBtn = document.getElementById('closeModal');
+  const modalOk = document.getElementById('modalOk');
+
+  // helpers
+  const qs = id => document.getElementById(id);
+  const setError = (id, msg) => {
+    const el = qs(id); if(!el) return;
+    el.textContent = msg || '';
+    const input = el.previousElementSibling;
+    if(input && (input.classList.contains('input') || input.tagName==='SELECT' || input.tagName==='TEXTAREA')){
+      input.classList.toggle('invalid', !!msg);
+    }
+  };
+
+  const isAlphaSpace = v => /^[A-Za-z\s]{3,}$/.test(v.trim());
+  const isEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
+  const isPhone = v => /^\d{10}$/.test(v.trim());
+  const isUrl = v => /^(https?:\/\/).+/.test(v.trim());
+  const minLen = (v,n)=> v.trim().length>=n;
+
+  // float placeholder behaviour
+  document.querySelectorAll('.input, textarea').forEach(i=>{
+    i.addEventListener('input', ()=>{
+      if(i.value.trim().length) i.classList.add('filled'); else i.classList.remove('filled');
+    });
+    // initial state
+    if(i.value.trim().length) i.classList.add('filled');
+  });
+
+  // per-field simple realtime checks for key fields
+  [['name','err-name', v=> isAlphaSpace(v) || 'Enter at least 3 letters (A-Z only)'],
+   ['email','err-email', v=> isEmail(v) || 'Enter a valid email'],
+   ['phone','err-phone', v=> isPhone(v) || 'Enter a 10-digit phone number'],
+   ['linkedin','err-linkedin', v=> isUrl(v) || 'Enter full URL starting with https://'],
+   ['portfolio','err-portfolio', v=> isUrl(v) || 'Enter full URL starting with https://'],
+   ['summary','err-summary', v=> minLen(v,10) || 'Write at least 10 characters']
+  ].forEach(([id, errId, fn])=>{
+    const el = qs(id); if(!el) return;
+    el.addEventListener('input', ()=> {
+      const res = fn(el.value);
+      setError(errId, res===true? '': (res===false? 'Invalid' : res));
+    });
+  });
+
+  function validateAll(){
+    let ok = true;
+    // Name
+    const name = qs('name').value||'';
+    if(!isAlphaSpace(name)){ setError('err-name','Enter a valid name (letters & spaces, min 3 chars)'); ok=false; } else setError('err-name','');
+    // Email
+    const email = qs('email').value||'';
+    if(!isEmail(email)){ setError('err-email','Enter a valid email'); ok=false; } else setError('err-email','');
+    // Phone
+    const phone = qs('phone').value||'';
+    if(!isPhone(phone)){ setError('err-phone','Enter a 10-digit phone number'); ok=false; } else setError('err-phone','');
+    // Location
+    const location = qs('location').value||'';
+    if(!location.trim()){ setError('err-location','Location is required'); ok=false; } else setError('err-location','');
+    // Links
+    const linkedin = qs('linkedin').value||'';
+    if(!isUrl(linkedin)){ setError('err-linkedin','Enter full URL starting with https://'); ok=false; } else setError('err-linkedin','');
+    const portfolio = qs('portfolio').value||'';
+    if(!isUrl(portfolio)){ setError('err-portfolio','Enter full URL starting with https://'); ok=false; } else setError('err-portfolio','');
+    // summary
+    const summary = qs('summary').value||'';
+    if(!minLen(summary,10)){ setError('err-summary','Write at least 10 characters'); ok=false; } else setError('err-summary','');
+    // education
+    const degree = qs('degree').value||'';
+    if(!isAlphaSpace(degree)){ setError('err-degree','Enter a valid degree (letters & spaces)'); ok=false; } else setError('err-degree','');
+    const institution = qs('institution').value||'';
+    if(!isAlphaSpace(institution)){ setError('err-institution','Enter a valid institution name'); ok=false; } else setError('err-institution','');
+    if(!qs('edu-start').value){ setError('err-edustart','Start date required'); ok=false; } else setError('err-edustart','');
+    if(!qs('edu-end').value){ setError('err-eduend','End date required'); ok=false; } else setError('err-eduend','');
+    // work
+    const jobTitle = qs('jobTitle').value||'';
+    if(!isAlphaSpace(jobTitle)){ setError('err-jobTitle','Enter a valid job title'); ok=false; } else setError('err-jobTitle','');
+    const company = qs('company').value||'';
+    if(!isAlphaSpace(company)){ setError('err-company','Enter a valid company name'); ok=false; } else setError('err-company','');
+    if(!qs('job-start').value){ setError('err-jobstart','Start date required'); ok=false; } else setError('err-jobstart','');
+    if(!qs('job-end').value){ setError('err-jobend','End date required'); ok=false; } else setError('err-jobend','');
+    const responsibilities = qs('responsibilities').value||'';
+    if(!minLen(responsibilities,10)){ setError('err-responsibilities','Describe responsibilities (min 10 chars)'); ok=false; } else setError('err-responsibilities','');
+    // skills
+    if(!qs('techSkills').value.trim()){ setError('err-techSkills','Add at least one technical skill'); ok=false; } else setError('err-techSkills','');
+    if(!qs('softSkills').value.trim()){ setError('err-softSkills','Add at least one soft skill'); ok=false; } else setError('err-softSkills','');
+    // projects
+    if(!qs('projectTitle').value.trim()){ setError('err-projectTitle','Project title required'); ok=false; } else setError('err-projectTitle','');
+    if(!isUrl(qs('projectLink').value||'')){ setError('err-projectLink','Project link must be a valid URL'); ok=false; } else setError('err-projectLink','');
+    if(!minLen(qs('projectDesc').value||'',10)){ setError('err-projectDesc','Project description too short'); ok=false; } else setError('err-projectDesc','');
+    if(!qs('projectTech').value.trim()){ setError('err-projectTech','Add project tech stack'); ok=false; } else setError('err-projectTech','');
+    // everything ok?
+    return ok;
+  }
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    if(validateAll()){
+      // show modal
+      modal.classList.add('show');
+      modal.setAttribute('aria-hidden','false');
+      // reset form for demo
+      form.reset();
+      // clear filled classes
+      document.querySelectorAll('.input').forEach(i=>i.classList.remove('filled','invalid'));
+      // clear errors
+      document.querySelectorAll('.error-text').forEach(e=>e.textContent='');
+    } else {
+      // scroll to first error
+      const first = document.querySelector('.error-text:not(:empty)');
+      if(first){
+        first.scrollIntoView({behavior:'smooth',block:'center'});
+      }
+    }
+  });
+
+  closeModalBtn.addEventListener('click', ()=>{ modal.classList.remove('show'); modal.setAttribute('aria-hidden','true'); });
+  modalOk.addEventListener('click', ()=>{ modal.classList.remove('show'); modal.setAttribute('aria-hidden','true'); });
+
+})(); // end IIFE
+</script>
+</body>
+</html>
